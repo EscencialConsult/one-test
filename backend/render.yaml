@@ -1,15 +1,10 @@
-# Blueprint de Render: PostgreSQL + API (FastAPI).
-# El FRONTEND va en Netlify (ver netlify.toml en la raíz) — NO se despliega acá.
-# Render detecta este archivo y crea ambos recursos con un click ("Blueprint").
+# Blueprint de Render: SOLO la API (FastAPI). El FRONTEND va en Netlify (ver netlify.toml en la raíz).
 #
-# Nota plan free: el Postgres gratuito caduca a los ~90 días y no tiene backups;
-# el web service se duerme tras ~15 min de inactividad (cold start ~40-50s).
-
-databases:
-  - name: plataforma-one-db
-    databaseName: plataforma_one
-    user: plataforma_one
-    plan: free
+# La BASE DE DATOS ya NO está en Render: se migró a Supabase (2026-09-25) para eliminar el costo.
+# Por eso este blueprint ya no declara `databases:`. La DATABASE_URL apunta a Supabase y se
+# configura como SECRETO en el dashboard de Render (sync: false) para no versionar la contraseña.
+#
+# Nota plan free: el web service se duerme tras ~15 min de inactividad (cold start ~40-50s).
 
 services:
   - type: web
@@ -23,14 +18,16 @@ services:
     # Render monitorea este endpoint para saber si el servicio está vivo.
     healthCheckPath: /api/health
     envVars:
-      # Connection string INTERNA del Postgres (misma red de Render).
+      # Connection string de Supabase (Session pooler, puerto 5432).
+      # sync: false → se define a mano en el dashboard de Render (Environment) y NO se versiona.
+      # Valor: postgresql://postgres.<ref>:<password>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
       - key: DATABASE_URL
-        fromDatabase:
-          name: plataforma-one-db
-          property: connectionString
-      # La conexión interna de Render NO usa SSL → DB_SSL=false.
-      # (Si conectaras a la DB desde FUERA de Render, con la URL externa, poné true.)
+        sync: false
+      # Supabase exige SSL (conexión externa).
       - key: DB_SSL
+        value: "true"
+      # El pooler de Supabase usa cert autofirmado → no verificar CA (sigue cifrado).
+      - key: DB_SSL_VERIFY
         value: "false"
       - key: SECRET_KEY
         generateValue: true

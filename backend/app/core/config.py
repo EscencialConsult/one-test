@@ -16,8 +16,12 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ENV: str = "dev"
     CORS_ORIGINS: str = "http://localhost:5173"
-    # Conexión a Render desde fuera requiere SSL. Para un Postgres local sin SSL, poné DB_SSL=false.
+    # Conexión a un Postgres gestionado (Supabase/Render externo) requiere SSL. Para un Postgres local sin SSL, poné DB_SSL=false.
     DB_SSL: bool = True
+    # Verificar el certificado del servidor. El pooler de Supabase (Supavisor) presenta un cert
+    # autofirmado, así que ahí hay que poner DB_SSL_VERIFY=false (la conexión sigue cifrada, solo
+    # no se valida la cadena de CA). Para Render externo o certs válidos, dejar en true.
+    DB_SSL_VERIFY: bool = True
 
     # ── Correo (SMTP) ─────────────────────────────────────────────────────────
     # Si SMTP_HOST está vacío, el envío de correos queda deshabilitado (no rompe nada).

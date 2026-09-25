@@ -12,7 +12,12 @@ from app.core.config import settings
 # statement_cache_size=0 → compatibilidad con poolers tipo pgbouncer (Supabase Session/Transaction pooler).
 _connect_args: dict = {"statement_cache_size": 0}
 if settings.DB_SSL:
-    _connect_args["ssl"] = ssl.create_default_context()
+    _ssl_ctx = ssl.create_default_context()
+    if not settings.DB_SSL_VERIFY:
+        # El pooler de Supabase usa un cert autofirmado: se cifra pero no se valida la cadena.
+        _ssl_ctx.check_hostname = False
+        _ssl_ctx.verify_mode = ssl.CERT_NONE
+    _connect_args["ssl"] = _ssl_ctx
 
 engine = create_async_engine(
     settings.async_database_url,
