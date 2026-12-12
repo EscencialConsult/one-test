@@ -40,3 +40,24 @@ services:
       # absoluta desde el front; en ese caso agregá aquí tu dominio .netlify.app.
       - key: CORS_ORIGINS
         value: "http://localhost:5173"
+      # URL pública del frontend: se usa para armar los links de los correos
+      # (acceso admin/evaluado). Si queda en localhost, los mails salen con links rotos.
+      - key: PUBLIC_BASE_URL
+        value: "https://onecoreanalytics.escencialconsultora.com"
+      # ── Correo (SMTP) — Brevo ───────────────────────────────────────────────
+      # 2525: puerto alternativo de Brevo. Render/hostings en la nube bloquean 587/465/25.
+      - key: SMTP_HOST
+        value: "smtp-relay.brevo.com"
+      - key: SMTP_PORT
+        value: "2525"
+      - key: SMTP_STARTTLS
+        value: "true"
+      - key: SMTP_FROM_NAME
+        value: "ONE"
+      # sync: false → credenciales reales se cargan a mano en el dashboard (Environment).
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
