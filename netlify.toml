@@ -13,7 +13,7 @@
 # relativas y el navegador nunca ve otro dominio → NO hay problema de CORS.
 [[redirects]]
   from = "/api/*"
-  to = "https://one-test-0cw2.onrender.com/api/:splat"
+  to = "https://plataforma-one-api.onrender.com/api/:splat"
   status = 200
   force = true
 
