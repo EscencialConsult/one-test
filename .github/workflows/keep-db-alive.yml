@@ -1,0 +1,18 @@
+name: Keep Supabase DB alive
+
+# Supabase (plan free) pausa el proyecto tras ~7 dias sin actividad.
+# Este job pega al health check que consulta la base (/api/health/db) todos
+# los dias, para que nunca pase esos 7 dias de inactividad.
+
+on:
+  schedule:
+    - cron: "0 12 * * *" # todos los dias a las 12:00 UTC
+  workflow_dispatch: {} # permite dispararlo a mano desde la pestaña Actions
+
+jobs:
+  ping-db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /api/health/db
+        run: |
+          curl -fsS --max-time 90 https://plataforma-one-api.onrender.com/api/health/db
